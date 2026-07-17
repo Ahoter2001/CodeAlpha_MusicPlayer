@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Music Player</title>
+
+<link rel="preconnect"
+href="fonts.googleapis.com">
+
+<link rel="preconnect"
+href="fonts.gstatic.com"
+crossorigin>
+
+<link href="fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+rel="stylesheet">
+
+<link rel="stylesheet"
+href="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<style>
+
+*{
+
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+
+}
+
+body{
+
+background:linear-gradient(135deg,#0f172a,#1e293b,#020617);
+
+min-height:100vh;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+padding:40px;
+
+color:white;
+
+}
+
+.player{
+
+width:420px;
+
+background:rgba(255,255,255,.08);
+
+backdrop-filter:blur(18px);
+
+border-radius:25px;
+
+padding:30px;
+
+box-shadow:0 20px 45px rgba(0,0,0,.45);
+
+}
+
+.cover{
+
+width:260px;
+
+height:260px;
+
+margin:auto;
+
+border-radius:20px;
+
+overflow:hidden;
+
+box-shadow:0 0 30px rgba(56,189,248,.4);
+
+}
+
+.cover img{
+
+width:100%;
+
+height:100%;
+
+object-fit:cover;
+
+transition:.4s;
+
+}
+
+.cover img.playing{
+
+animation:rotateAlbum 10s linear infinite;
+
+}
+
+@keyframes rotateAlbum{
+
+from{
+
+transform:rotate(0);
+
+}
+
+to{
+
+transform:rotate(360deg);
+
+}
+
+}
+
+.info{
+
+margin-top:25px;
+
+text-align:center;
+
+}
+
+.info h2{
+
+font-size:28px;
+
+margin-bottom:8px;
+
+}
+
+.info p{
+
+color:#cbd5e1;
+
+font-size:15px;
+
+}
+
+.progress-area{
+
+margin-top:30px;
+
+}
+
+.progress-bar{
+
+width:100%;
+
+height:8px;
+
+background:#334155;
+
+border-radius:50px;
+
+cursor:pointer;
+
+overflow:hidden;
+
+}
+
+.progress{
+
+width:0%;
+
+height:100%;
+
+background:#38bdf8;
+
+border-radius:50px;
+
+}
+
+.time{
+
+display:flex;
+
+justify-content:space-between;
+
+margin-top:10px;
+
+font-size:13px;
+
+color:#cbd5e1;
+
+}
+
+.controls{
+
+margin-top:30px;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+gap:18px;
+
+}
+
+.controls button{
+
+border:none;
+
+background:rgba(255,255,255,.12);
+
+color:white;
+
+width:55px;
+
+height:55px;
+
+border-radius:50%;
+
+cursor:pointer;
+
+font-size:18px;
+
+transition:.3s;
+
+}
+
+.controls button:hover{
+
+background:#38bdf8;
+
+transform:translateY(-5px);
+
+}
+
+.play{
+
+width:70px !important;
+
+height:70px !important;
+
+font-size:26px !important;
+
+background:#38bdf8 !important;
+
+}
+
+.volume{
+
+margin-top:25px;
+
+display:flex;
+
+align-items:center;
+
+gap:15px;
+
+}
+
+.volume i{
+
+font-size:20px;
+
+}
+
+.volume input{
+
+width:100%;
+
+cursor:pointer;
+
+}
+
+.playlist{
+
+margin-top:30px;
+
+background:rgba(255,255,255,.05);
+
+border-radius:18px;
+
+padding:15px;
+
+max-height:220px;
+
+overflow:auto;
+
+}
+
+.playlist h3{
+
+margin-bottom:15px;
+
+font-size:18px;
+
+}
+
+.song{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+padding:12px;
+
+border-radius:12px;
+
+cursor:pointer;
+
+transition:.3s;
+
+}
+
+.song:hover{
+
+background:rgba(56,189,248,.2);
+
+}
+
+.song.active{
+
+background:#38bdf8;
+
+}
+
+.song span{
+
+font-size:14px;
+
+color:#dbeafe;
+
+}
+
+.playlist::-webkit-scrollbar{
+
+width:5px;
+
+}
+
+.playlist::-webkit-scrollbar-thumb{
+
+background:#38bdf8;
+
+border-radius:20px;
+
+}
+
+@media(max-width:500px){
+
+.player{
+
+width:100%;
+
+}
+
+.cover{
+
+width:220px;
+
+height:220px;
+
+}
+
+.info h2{
+
+font-size:23px;
+
+}
+
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="player">
+
+<div class="cover">
+
+<img id="cover"
+src="images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600"
+alt="Album Cover">
+
+</div>
+
+<div class="info">
+
+<h2 id="title">Dreams</h2>
+
+<p id="artist">Unknown Artist</p>
+
+</div>
+
+<div class="progress-area">
+
+<div class="progress-bar" id="progressBar">
+
+<div class="progress" id="progress"></div>
+
+</div>
+
+<div class="time">
+
+<span id="current">0:00</span>
+
+<span id="duration">0:00</span>
+
+</div>
+
+</div>
+
+<div class="controls">
+
+<button id="shuffle">
+
+<i class="fa-solid fa-shuffle"></i>
+
+</button>
+
+<button id="prev">
+
+<i class="fa-solid fa-backward"></i>
+
+</button>
+
+<button class="play" id="play">
+
+<i class="fa-solid fa-play"></i>
+
+</button>
+
+<button id="next">
+
+<i class="fa-solid fa-forward"></i>
+
+</button>
+
+<button id="repeat">
+
+<i class="fa-solid fa-repeat"></i>
+
+</button>
+
+</div>
+
+<div class="volume">
+
+<i class="fa-solid fa-volume-high"></i>
+
+<input
+
+type="range"
+
+id="volume"
+
+min="0"
+
+max="1"
+
+step="0.01"
+
+value="1"
+
+>
+
+</div>
+
+<div class="playlist">
+
+<h3>
+
+Playlist
+
+</h3>
+
+<div id="playlistContainer">
+
+</div>
+
+</div>
+
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+
+const songs=[
+
+{
+
+title:"Dreams",
+
+artist:"Artist One",
+
+src:"songs/song1.mp3",
+
+cover:"images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600"
+
+},
+
+{
+
+title:"Night Drive",
+
+artist:"Artist Two",
+
+src:"songs/song2.mp3",
+
+cover:"images.unsplash.com/photo-1511379938547-c1f69419868d?w=600"
+
+},
+
+{
+
+title:"Ocean",
+
+artist:"Artist Three",
+
+src:"songs/song3.mp3",
+
+cover:"images.unsplash.com/photo-1501612780327-45045538702b?w=600"
+
+}
+
+];
+
+const audio=document.getElementById("audio");
+
+const title=document.getElementById("title");
+
+const artist=document.getElementById("artist");
+
+const cover=document.getElementById("cover");
+
+const playBtn=document.getElementById("play");
+
+const prevBtn=document.getElementById("prev");
+
+const nextBtn=document.getElementById("next");
+
+const shuffleBtn=document.getElementById("shuffle");
+
+const repeatBtn=document.getElementById("repeat");
+
+const progress=document.getElementById("progress");
+
+const progressBar=document.getElementById("progressBar");
+
+const current=document.getElementById("current");
+
+const duration=document.getElementById("duration");
+
+const volume=document.getElementById("volume");
+
+const playlist=document.getElementById("playlistContainer");
+
+let currentSong=0;
+
+let isPlaying=false;
+
+let repeat=false;
+
+let shuffle=false;
+function loadSong(index){
+
+currentSong=index;
+
+title.innerText=songs[index].title;
+
+artist.innerText=songs[index].artist;
+
+cover.src=songs[index].cover;
+
+audio.src=songs[index].src;
+
+document.querySelectorAll(".song").forEach((song,i)=>{
+
+song.classList.toggle("active",i===index);
+
+});
+
+}
+
+function playSong(){
+
+audio.play();
+
+isPlaying=true;
+
+playBtn.innerHTML='<i class="fa-solid fa-pause"></i>';
+
+cover.classList.add("playing");
+
+}
+
+function pauseSong(){
+
+audio.pause();
+
+isPlaying=false;
+
+playBtn.innerHTML='<i class="fa-solid fa-play"></i>';
+
+cover.classList.remove("playing");
+
+}
+
+playBtn.addEventListener("click",()=>{
+
+if(isPlaying){
+
+pauseSong();
+
+}else{
+
+playSong();
+
+}
+
+});
+
+nextBtn.addEventListener("click",()=>{
+
+if(shuffle){
+
+currentSong=Math.floor(Math.random()*songs.length);
+
+}else{
+
+currentSong++;
+
+if(currentSong>=songs.length){
+
+currentSong=0;
+
+}
+
+}
+
+loadSong(currentSong);
+
+playSong();
+
+});
+
+prevBtn.addEventListener("click",()=>{
+
+currentSong--;
+
+if(currentSong<0){
+
+currentSong=songs.length-1;
+
+}
+
+loadSong(currentSong);
+
+playSong();
+
+});
+
+songs.forEach((music,index)=>{
+
+const item=document.createElement("div");
+
+item.className="song";
+
+item.innerHTML=`
+
+<div>
+
+<strong>${music.title}</strong><br>
+
+<span>${music.artist}</span>
+
+</div>
+
+<i class="fa-solid fa-music"></i>
+
+`;
+
+item.onclick=()=>{
+
+loadSong(index);
+
+playSong();
+
+};
+
+playlist.appendChild(item);
+
+});
+
+loadSong(0);
+
+audio.addEventListener("loadedmetadata",()=>{
+
+duration.innerText=formatTime(audio.duration);
+
+});
+
+audio.addEventListener("timeupdate",()=>{
+
+const percent=(audio.currentTime/audio.duration)*100;
+
+progress.style.width=percent+"%";
+
+current.innerText=formatTime(audio.currentTime);
+
+});
+
+progressBar.addEventListener("click",(e)=>{
+
+const width=progressBar.clientWidth;
+
+const click=e.offsetX;
+
+audio.currentTime=(click/width)*audio.duration;
+
+});
+
+volume.addEventListener("input",()=>{
+
+audio.volume=volume.value;
+
+});
+
+function formatTime(time){
+
+if(isNaN(time)) return "0:00";
+
+const minutes=Math.floor(time/60);
+
+const seconds=Math.floor(time%60);
+
+return minutes+":"+(seconds<10?"0":"")+seconds;
+
+}
+repeatBtn.addEventListener("click",()=>{
+
+repeat=!repeat;
+
+repeatBtn.style.background=
+
+repeat?"#38bdf8":"rgba(255,255,255,.12)";
+
+});
+
+shuffleBtn.addEventListener("click",()=>{
+
+shuffle=!shuffle;
+
+shuffleBtn.style.background=
+
+shuffle?"#38bdf8":"rgba(255,255,255,.12)";
+
+});
+
+audio.addEventListener("ended",()=>{
+
+if(repeat){
+
+audio.currentTime=0;
+
+playSong();
+
+return;
+
+}
+
+if(shuffle){
+
+currentSong=Math.floor(Math.random()*songs.length);
+
+}else{
+
+currentSong++;
+
+if(currentSong>=songs.length){
+
+currentSong=0;
+
+}
+
+}
+
+loadSong(currentSong);
+
+playSong();
+
+});
+
+document.addEventListener("keydown",(e)=>{
+
+if(e.target.tagName==="INPUT") return;
+
+switch(e.code){
+
+case"Space":
+
+e.preventDefault();
+
+isPlaying?pauseSong():playSong();
+
+break;
+
+case"ArrowRight":
+
+nextBtn.click();
+
+break;
+
+case"ArrowLeft":
+
+prevBtn.click();
+
+break;
+
+}
+
+});
+
+audio.volume=1;
+
+volume.value=1;
+
+loadSong(currentSong);
+
+window.addEventListener("load",()=>{
+
+document.querySelectorAll(".song")[0].classList.add("active");
+
+});
+
+</script>
+
+</body>
+
+</html>
